@@ -12,9 +12,17 @@ window.lojaUI = ({ esc, toast, fail, show, acha, salva, lg }) => {
     const st = vivos(p), ads = (p.ads || []).filter(a => a.t || mid(a.m));
     return (st.length ? `<div class="sts" aria-label="Stories">${st.map((s, i) => `<button data-st="${i}" aria-label="Ver story ${i + 1}"><span>${mini(s)}</span></button>`).join("")}</div>` : "")
       + (p.msg?.t ? `<section class="msgd"><small>Mensagem do dia</small><p>${esc(p.msg.t)}</p></section>` : "")
+      + (p.perfil?.itens?.length ? `<ul class="itens">${p.perfil.itens.map(x => `<li><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l5 5 9-12"/></svg>${esc(x)}</li>`).join("")}</ul>` : "")
       + (ads.length ? `<div class="ads">${ads.map(a => { const u = link(a.u), d = (mid(a.m) ? `<img src="${mid(a.m)}" alt="">` : "") + (a.t || u ? `<div><b>${esc(a.t)}</b>${u ? "<span>Ver mais</span>" : ""}</div>` : "");
         return u ? `<a target="_blank" rel="noopener" href="${esc(u)}">${d}</a>` : `<article>${d}</article>`; }).join("")}</div>` : "");
   };
+
+  /* topo no estilo do perfil da loja */
+  const cor = p => /^#[0-9a-f]{6}$/i.test(p.perfil?.cor || "") ? p.perfil.cor : "";
+  const tema = p => { const c = cor(p), i = $("info"); i.classList.toggle("cor", !!c); if (!c) return; const [r, g, b] = [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)); i.style.setProperty("--loja", c); i.style.setProperty("--sobre", r * .3 + g * .59 + b * .11 > 130 ? "#141414" : "#fff"); };
+  const topo = (p, e) => { const f = p.perfil || {}, ig = /^[\w.]+$/.test(f.ig || "") ? f.ig : "", z = /^\d{10,15}$/.test(f.wpp || "") ? f.wpp : "";
+    return `<div class="hero">${lg(p, "")}<strong>${esc(p.nome)}</strong>${f.frase || p.tipo ? `<em>${esc(f.frase || p.tipo)}</em>` : ""}<div class="st ${e.c}">${esc(e.t)}</div>${ig ? `<a class="ig" target="_blank" rel="noopener" href="https://www.instagram.com/${ig}/">${f.seg ? `<span><b>${esc(f.seg)}</b> seguidores</span>` : ""}<u>@${ig}</u></a>` : ""}</div>`
+      + (z ? `<a class="go pri" style="margin-top:0" target="_blank" rel="noopener" href="https://wa.me/${z}">Chamar no WhatsApp</a>` : ""); };
 
   /* stories em tela cheia */
   let L = [], n = 0, tempo;
@@ -47,7 +55,7 @@ window.lojaUI = ({ esc, toast, fail, show, acha, salva, lg }) => {
     if (!r?.ok) throw r?.status === 403 ? "Entre de novo com a senha." : r?.status === 415 ? "Use foto, ou vídeo MP4 ou MOV." : "O envio falhou. Tente de novo.";
     return { m: (await r.json()).id, v };
   }
-  const abre = id => { const p = acha(id); if (!p) return; pid = p.id; $("pt").textContent = p.nome; $("pm").value = p.msg?.t || ""; A = (p.ads || []).map(a => ({ t: a.t || "", u: a.u || "", m: a.m || "" })); S = vivos(p).map(s => ({ ...s })); $("pe").textContent = ""; pinta(); show("pag"); $("pf").scrollTop = 0; };
+  const abre = id => { const p = acha(id); if (!p) return; pid = p.id; $("pt").textContent = p.nome; $("pm").value = p.msg?.t || ""; A = (p.ads || []).map(a => ({ t: a.t || "", u: a.u || "", m: a.m || "" })); S = vivos(p).map(s => ({ ...s })); const f = p.perfil || {}; $("pfr").value = f.frase || ""; $("pig").value = f.ig ? "@" + f.ig : ""; $("psg").value = f.seg || ""; $("pwp").value = f.wpp || ""; $("pcor").value = cor(p) || "#e0261d"; $("pit").value = (f.itens || []).join("\n"); $("pe").textContent = ""; pinta(); show("pag"); $("pf").scrollTop = 0; };
   $("pf").addEventListener("input", e => { const c = e.target.dataset.c; if (c) A[e.target.closest(".ed").dataset.i][c] = e.target.value; });
   $("pf").addEventListener("change", async e => {
     const x = e.target; if (x.type !== "file") return; const fs = [...x.files], a = x.dataset.f === "ad" ? A[x.closest(".ed").dataset.i] : null, de = pid; x.value = ""; $("pe").textContent = "";
@@ -61,10 +69,13 @@ window.lojaUI = ({ esc, toast, fail, show, acha, salva, lg }) => {
   $("pf").onsubmit = async e => {
     e.preventDefault(); if (sobe) return; const ads = [];
     for (const a of A) { let u = a.u.trim(); if (u && !/^https?:\/\//i.test(u)) u = "https://" + u; if (u && !/^https?:\/\/[^\s/.]+\.[^\s]+$/i.test(u)) return $("pe").textContent = "Confira o link: " + a.u; if (a.t.trim() || a.m) ads.push({ t: a.t.trim(), u, m: a.m }); else if (u) return $("pe").textContent = "Coloque uma foto ou um texto na propaganda com link."; }
+    const ig = $("pig").value.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, ""); if (ig && !/^[\w.]{1,30}$/.test(ig)) return $("pe").textContent = "Confira o Instagram.";
+    let wpp = $("pwp").value.replace(/\D/g, ""); if (wpp.length === 10 || wpp.length === 11) wpp = "55" + wpp; if (wpp && (wpp.length < 12 || wpp.length > 15)) return $("pe").textContent = "Confira o WhatsApp, com DDD.";
+    const c = $("pcor").value, perfil = { frase: $("pfr").value.trim(), ig, seg: $("psg").value.trim(), wpp, cor: c === "#e0261d" ? "" : c, itens: $("pit").value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 6) };
     const p = acha(pid); if (!p) return show(""); const t = $("pm").value.trim(), { id, ...o } = p;
     $("psv").disabled = true;
-    try { await salva(id, { ...o, msg: { t, at: t === p.msg?.t ? p.msg.at : Date.now() }, ads, stories: S }); show("info"); toast("Página da loja atualizada"); } catch (x) { $("pe").textContent = fail(x); }
+    try { await salva(id, { ...o, perfil, msg: { t, at: t === p.msg?.t ? p.msg.at : Date.now() }, ads, stories: S }); show("info"); toast("Página da loja atualizada"); } catch (x) { $("pe").textContent = fail(x); }
     $("psv").disabled = false;
   };
-  return { pagina, abre };
+  return { pagina, topo, tema, cor, abre };
 };
