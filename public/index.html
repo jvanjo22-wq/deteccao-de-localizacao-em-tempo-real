@@ -19,6 +19,9 @@ button{min-height:44px;border:0;border-radius:12px;background:none;cursor:pointe
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
+#gm{position:absolute;inset:0;z-index:0;visibility:hidden}.g #gm{visibility:visible}.g #map{background:none}
+.g .leaflet-base-pane,.g .leaflet-ruas-pane,.g .leaflet-dist-pane,.g #map .nm,.g #map .leaflet-control-attribution{display:none}
+#sat.fora{display:none}#sat{top:128px;width:auto;padding:0 14px;color:#fff}
 #map{position:absolute;inset:0;background:var(--sea);font:inherit;z-index:0}
 path.e{fill:var(--land);fill-opacity:1;stroke:#6b2b27;stroke-width:1.2;stroke-opacity:1}path.d{fill:none;stroke:#5a1f1c;stroke-width:1.5;stroke-opacity:1}
 .nm{background:none;border:0;box-shadow:none;color:var(--mut);font-size:13px;font-weight:500;padding:0;white-space:nowrap;text-shadow:0 0 4px #000,0 0 4px #000}.nm::before{display:none}.ci{color:#e9e4e4}
@@ -50,10 +53,11 @@ path.e{fill:var(--land);fill-opacity:1;stroke:#6b2b27;stroke-width:1.2;stroke-op
 #vis[aria-pressed=true] span{--k:#0a5a28;background:linear-gradient(#2fc266,#128040)}
 #msg{position:absolute;z-index:2;left:12px;right:76px;bottom:136px;max-width:400px;background:var(--bg);border-radius:18px;padding:16px;box-shadow:0 3px 14px #0006}#msg b{display:block;font-size:18px}
 </style>
-<main id="map" aria-label="Mapa ao vivo da DMovies Academy"></main>
+<div id="gm" aria-hidden="true"></div><main id="map" aria-label="Mapa ao vivo da DMovies Academy"></main>
 <div id="top"><img id="logo" src="logo.png" alt="DMovies Academy" width="104" height="104"><input id="q" type="search" placeholder="Buscar" aria-label="Buscar estabelecimento"></div>
 <div id="msg" role="status"><b>Carregando o mapa</b></div>
 <button id="me" class="rd" hidden aria-label="Ver João no mapa"><img src="eu.jpg" alt=""></button>
+<button id="sat" class="rd" hidden aria-pressed="false">Satélite</button>
 <button id="fit" class="rd" hidden aria-label="Mostrar todos"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 <nav id="bar"><button id="mais" class="key" hidden aria-label="Adicionar ou alterar estabelecimento"><span><svg width="50" height="50" viewBox="0 0 50 50" fill="none" stroke="#fff" stroke-linecap="round"><circle cx="25" cy="25" r="21.5" stroke-width="3"/><path d="M25 14.5v21M14.5 25h21" stroke-width="5.5"/></svg></span></button>
 <button id="open" class="key"><span>Lista</span></button>
@@ -97,7 +101,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:5px}
 <label>Nome<input id="nome" maxlength="80" autocomplete="off"></label>
 <label>Tipo<input id="tipo" maxlength="30" placeholder="Ex.: barbearia, restaurante" autocomplete="off"></label>
 <label>Endereço<input id="end" maxlength="160" placeholder="Rua, número, bairro, cidade - SP" autocomplete="off"></label>
-<button type="button" class="sec full" id="ach">Achar pelo endereço</button><p class="mut" id="am" role="status" style="margin:8px 0 0"></p>
+<button type="button" class="sec full" id="ach">Achar pelo endereço</button><p class="mut" style="margin:6px 0 0;font-size:13px">Busca de endereço © OpenStreetMap</p><p class="mut" id="am" role="status" style="margin:8px 0 0"></p>
 <label>Localização<input id="loc" placeholder="Preenchida pelo endereço" autocomplete="off"></label>
 <button type="button" class="sec full" id="pk">Marcar no mapa</button>
 <h3 id="hh">Horário de funcionamento</h3><p class="mut" style="margin:0 0 8px">Sempre no horário de Brasília.</p><div id="sem"></div>
@@ -114,6 +118,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:5px}
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo" hidden>Desfazer</button></div>
 <script src="leaflet/leaflet.js"></script>
 <script src="dados.js"></script>
+<script src="google.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -126,6 +131,7 @@ const map=L.map('map',{zoomControl:false,minZoom:4,maxZoom:18}).setView([-23.525
 map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, GeoSampa, Natural Earth');
 const near=()=>{const z=map.getZoom(),c=$('map').classList;c.toggle('near',z>=12&&z<16);c.toggle('flat',z<14)};map.on('zoomend',near);near();map.on('zoomstart movestart',()=>mm?.getElement()?.classList.remove('anda'));
 for(const[n,zi]of[['base',210],['ruas',300],['dist',350]])map.createPane(n).style.zIndex=zi;map.getPane('ruas').style.pointerEvents='none';
+window.fundoGoogle?.(map,t=>{if(dono)toast(t)});
 const J=u=>fetch(u).then(x=>{if(!x.ok)throw 0;return x.json()}),cv=L.canvas({pane:'ruas',padding:.25});
 const ll=a=>{let x=a[0],y=a[1];const o=[[y/1e5,x/1e5]];for(let i=2;i<a.length;i+=2)o.push([(y+=a[i+1])/1e5,(x+=a[i])/1e5]);return o};
 const W=(c,w)=>()=>({renderer:cv,pane:'ruas',interactive:false,color:c,weight:Math.max(.7,w*2**((Math.min(map.getZoom(),18)-15)/2.2)),smoothFactor:1});
@@ -292,7 +298,7 @@ $('f').onsubmit=async e=>{e.preventDefault();
  try{const r=cur?db.doc('pontos/'+cur):db.collection('pontos').doc(),{loc:_,...o}=v;await write(r.id,()=>r.set({...o,lat:l[0],lng:l[1],logo,sem:H.sem,ex}));cur=null;$('q').value='';show('');map.setView(l,Math.max(map.getZoom(),15),{animate:false});toast('Salvo no mapa')}catch(x){er(fail(x))}
  $('save').disabled=false;$('save').textContent='Salvar'};
 $('del').onclick=async()=>{const p=pts.find(x=>x.id===cur);if(!p)return;const{id,...o}=p;try{await write(id,()=>db.doc('pontos/'+id).delete());show('');toast('Estabelecimento excluído',()=>write(id,()=>db.doc('pontos/'+id).set(o)).catch(x=>toast(fail(x))))}catch(x){$('fe').textContent=fail(x)}};
-function picking(on){$('pick').hidden=$('cross').hidden=!on;$('bar').hidden=$('top').hidden=on;if(on){$('edit').hidden=$('msg').hidden=$('fit').hidden=$('me').hidden=true}else if(mode==='eu'){mode='';show('')}else show('edit')}
+function picking(on){$('pick').hidden=$('cross').hidden=!on;$('bar').hidden=$('top').hidden=on;$('sat').classList.toggle('fora',on);if(on){$('edit').hidden=$('msg').hidden=$('fit').hidden=$('me').hidden=true}else if(mode==='eu'){mode='';show('')}else show('edit')}
 $('pk').onclick=()=>{let l;try{l=loc($('loc').value)}catch{}picking(true);if(l)map.setView(l,16,{animate:false})};
 $('pn').onclick=()=>picking(false);
 $('py').onclick=()=>{const c=map.getCenter(),p={lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),at:Date.now()};

@@ -6,7 +6,7 @@ let exato = true; const busca = async () => Response.json([{ lat: "-23.561414", 
 const T = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webmanifest": "application/manifest+json" };
 const srv = http.createServer(async (q, s) => { const u = "http://localhost:8899" + q.url, p = new URL(u).pathname;
   if (p.startsWith("/api/")) { const c = []; for await (const x of q) c.push(x); const r = new Request(u, { method: q.method, headers: q.headers, body: c.length ? Buffer.concat(c) : undefined });
-    const o = p === "/api/entrar" ? await entrar(r, "certa") : await api(r, store, "certa", busca); s.writeHead(o.status, Object.fromEntries(o.headers)); return s.end(Buffer.from(await o.arrayBuffer())); }
+    const o = p === "/api/entrar" ? await entrar(r, "certa") : await api(r, store, "certa", { busca }); s.writeHead(o.status, Object.fromEntries(o.headers)); return s.end(Buffer.from(await o.arrayBuffer())); }
   const f = path.join("public", p === "/" ? "index.html" : p); if (!fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { "content-type": T[path.extname(f)] || "" }); s.end(fs.readFileSync(f)); }).listen(8899);
 for (const [q, x] of [["Rua das Flores, 265 - Vila Nova (Zona Leste), São Paulo - SP, 01000-000", "Rua das Flores, 265, São Paulo, SP"], ["Av. Paulista 1578 São Paulo", "Avenida Paulista, 1578, São Paulo, SP"], ["Rua 25 de Março, 100, São Paulo - SP", "Rua 25 de Março, 100, São Paulo, SP"], ["Rua 25 de Março 100", "Rua 25 de Março, 100, São Paulo, SP"], ["Av. Brasil, nº 50, Campinas - SP", "Avenida Brasil, 50, Campinas, SP"]]) assert(tentativas(q)[0].q === x, q + " => " + tentativas(q)[0].q);
 const br = await chromium.launch();
