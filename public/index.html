@@ -96,6 +96,23 @@ label input,label select,label textarea{display:block;width:100%;margin-top:5px}
 <section class="sheet" id="list" aria-label="Estabelecimentos" hidden><header><h2 id="lt"></h2><button data-x>Fechar</button></header><div class="body"><button class="pri full" id="novo" style="margin:4px 0 14px">Novo estabelecimento</button><div id="rows"></div></div></section>
 <section class="sheet" id="info" aria-label="Detalhes" hidden><header><h2 id="it"></h2><button data-x>Fechar</button></header><div class="body" id="ib"></div></section>
 <section class="sheet" id="eu" aria-label="Posição do João" hidden><header><h2 id="jt"></h2><button data-x>Fechar</button></header><div class="body" id="eb"></div></section>
+<style>
+#info{max-height:72%}
+.sts{display:flex;gap:10px;overflow-x:auto;margin:12px -20px 0;padding:2px 20px 6px;scrollbar-width:none}.sts button{flex:none;width:72px;height:72px;padding:3px;border-radius:50%;background:linear-gradient(45deg,#ffb02e,#e0261d,#c2185b)}.sts span{display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;border:3px solid var(--bg)}.sts img,.sts video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.msgd{margin-top:12px;padding:12px 16px 14px;border-radius:16px;background:var(--ac)}.msgd small{font-size:13px}.msgd p{margin:2px 0 0;font-size:19px;font-weight:600;line-height:1.3;white-space:pre-line;overflow-wrap:anywhere}
+.ads{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:12px -20px 0;padding:0 20px 4px;scroll-padding:20px;scrollbar-width:none}.ads>*{flex:0 0 78%;scroll-snap-align:start;border-radius:16px;overflow:hidden;background:#2a2727;text-decoration:none;color:inherit}.ads>:only-child{flex-basis:100%}.ads img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}.ads div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;overflow-wrap:anywhere}.ads span{flex:none;color:var(--lit);font-weight:600}
+details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.ed{padding:10px 0;border-top:1px solid var(--line)}.ei{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px}.ei input{width:100%;margin:0 0 8px}.foto{margin:0;height:100px;border-radius:12px;display:grid;place-items:center;overflow:hidden;cursor:pointer;position:relative}.foto img{width:100%;height:100%;object-fit:cover}.foto input,#pls input{position:absolute;opacity:0;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;cursor:pointer}.foto:focus-within,#pls:focus-within{outline:3px solid var(--lit)}.ed>button{padding:0;color:var(--lit)}
+#ps{display:flex;flex-wrap:wrap;gap:10px}#ps>div{position:relative;width:84px}#ps img,#ps video{display:block;width:84px;height:130px;object-fit:cover;border-radius:12px;background:#000}#ps button{position:absolute;top:0;right:0;width:44px;padding:0;font-size:24px;text-shadow:0 0 6px #000}#ps small{font-size:13px;color:var(--mut)}#pls{position:relative;display:grid;place-items:center;border-radius:12px;cursor:pointer}
+#sv{position:absolute;inset:0;z-index:10;background:#000}#sm>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#sb{position:absolute;z-index:2;top:10px;left:10px;right:10px;display:flex;gap:4px}#sb i{flex:1;height:3px;border-radius:2px;background:#fff5;overflow:hidden}#sb i::after{content:"";display:block;height:100%;background:#fff;width:0}#sb .ok::after{width:100%}#sb .ja::after{animation:enche var(--d,5s) linear forwards}@keyframes enche{to{width:100%}}
+#sc{position:absolute;z-index:2;top:20px;left:12px;right:4px;display:flex;align-items:center;gap:10px;text-shadow:0 0 6px #000}#sn{display:flex;align-items:center;gap:10px;overflow:hidden;white-space:nowrap}#sn .lg{width:40px;height:40px;flex:none}#sx{margin-left:auto;font-size:30px;font-weight:400}#sa,#sp{position:absolute;z-index:1;top:0;bottom:0;border-radius:0}#sa{left:0;width:35%}#sp{right:0;width:65%}
+</style>
+<section class="sheet" id="pag" aria-label="Editar página da loja" hidden><header><h2 id="pt"></h2><button data-x>Cancelar</button></header><form class="body" id="pf" novalidate>
+<label style="margin-top:0">Mensagem do dia<textarea id="pm" rows="2" maxlength="240" placeholder="Ex.: hoje tem corte e barba por R$ 50"></textarea></label>
+<h3>Propagandas</h3><div id="pa"></div><button type="button" class="sec full" id="pna">Nova propaganda</button>
+<h3>Stories</h3><p class="mut" style="margin:0 0 10px">Somem sozinhos depois de 24 horas.</p><div id="ps"></div><label id="pls" class="sec full">Adicionar foto ou vídeo<input type="file" id="psf" accept="image/*,video/mp4,video/quicktime" multiple></label>
+<p class="err" id="pe" role="alert"></p><button class="pri full" id="psv">Salvar página</button></form></section>
+<div id="sv" role="dialog" aria-label="Stories" hidden><div id="sm"></div><div id="sb"></div><div id="sc"><div id="sn"></div><span id="sh"></span><button id="sx" aria-label="Fechar stories">×</button></div><button id="sa" aria-label="Anterior"></button><button id="sp" aria-label="Próximo"></button></div>
 <section class="sheet" id="ent" aria-label="Entrar" hidden><header><h2>Entrar</h2><button data-x>Fechar</button></header><form class="body" id="ef"><label style="margin-top:0">Senha<input id="senha" type="password" autocomplete="current-password"></label><p class="err" id="ee" role="alert"></p><button class="pri full">Entrar</button></form></section>
 <section class="sheet" id="edit" aria-label="Cadastro" hidden><header><h2 id="et"></h2><button data-x>Cancelar</button></header>
 <form class="body" id="f" novalidate>
@@ -122,6 +139,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:5px}
 <script src="dados.js"></script>
 <script src="google.js"></script>
 <script src="onde.js"></script>
+<script src="loja.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -199,7 +217,7 @@ for(const k of document.querySelectorAll('.key')){let ok=true,t0=0;
  k.addEventListener('click',e=>{if(!e.detail){k.classList.add('p');t0=Date.now();ok=som(false);up()}if(!ok)ac?.resume().then(()=>som(false)).catch(()=>{});else setTimeout(()=>som(true),90);ok=true})}
 /* telas */
 const shown=()=>{const q=norm($('q').value);return pts.filter(p=>!q||norm([p.nome,p.end,p.tipo].join(' ')).includes(q))};
-function show(v){view=v;for(const i of['list','info','eu','ent','edit'])$(i).hidden=i!==v;draw()}
+function show(v){view=v;for(const i of['list','info','eu','ent','pag','edit'])$(i).hidden=i!==v;draw()}
 function draw(){
  const s=shown(),ids=new Set(s.map(p=>p.id)),E=new Map(s.map(p=>[p.id,estado(p)]));
  for(const i in marks)if(!ids.has(i)){marks[i].remove();delete marks[i]}
@@ -214,8 +232,10 @@ function draw(){
  $('lt').textContent=s.length===1?'1 estabelecimento':s.length+' estabelecimentos';
  if(view==='list')$('rows').innerHTML=s.map(p=>{const e=E.get(p.id);return`<div class="row">${lg(p,e.c)}<div><button class="nome" data-o="${esc(p.id)}">${esc(p.nome)}</button><div class="st ${e.c}">${esc(e.t)}</div></div>${can?`<button class="sec" data-e="${esc(p.id)}">Alterar</button>`:''}</div>`}).join('')||'<p class="mut">Nada para mostrar.</p>';
  if(view==='info'){const p=pts.find(x=>x.id===sel);if(!p)return show('');const e=estado(p),n=agora();$('it').textContent=p.nome;
-  $('ib').innerHTML=`<div class="st ${e.c}">${esc(e.t)}</div>`+[p.tipo,p.end,p.obs].filter(Boolean).map(x=>`<p style="margin:8px 0 0;overflow-wrap:anywhere">${esc(x)}</p>`).join('')+(temH(p)?'<dl>'+Array.from({length:7},(_,i)=>{const d=soma(n.d,i);return`<dt class="${i?'':'hj'}">${i?DN[wd(d)]:'Hoje'}${p.ex&&d in p.ex?' (especial)':''}</dt><dd class="${i?'':'hj'}">${hs(doDia(p,d))}</dd>`}).join('')+'</dl>':'')+`<a class="go pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+p.lat},${+p.lng}">Como chegar</a>`+(can?`<button class="sec full" data-e="${esc(p.id)}">Alterar dados e horários</button>`:'')}
+  const hi=`<div class="st ${e.c}">${esc(e.t)}</div>`+LJ.pagina(p)+[p.tipo,p.end,p.obs].filter(Boolean).map(x=>`<p style="margin:8px 0 0;overflow-wrap:anywhere">${esc(x)}</p>`).join('')+(temH(p)?'<details><summary>Horários</summary><dl>'+Array.from({length:7},(_,i)=>{const d=soma(n.d,i);return`<dt class="${i?'':'hj'}">${i?DN[wd(d)]:'Hoje'}${p.ex&&d in p.ex?' (especial)':''}</dt><dd class="${i?'':'hj'}">${hs(doDia(p,d))}</dd>`}).join('')+'</dl></details>':'')+`<a class="go pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+p.lat},${+p.lng}">Como chegar</a>`+(can?`<button class="sec full" data-pg="${esc(p.id)}">Mensagem, propagandas e stories</button><button class="sec full" data-e="${esc(p.id)}">Alterar dados e horários</button>`:'');if(hi!==ibv||!$('ib').firstChild){ibv=hi;$('ib').innerHTML=hi}}
 }
+let ibv='';
+const LJ=lojaUI({esc,toast,fail,show,lg,acha:id=>pts.find(x=>x.id===(id??sel)),salva:(id,o)=>write(id,()=>db.doc('pontos/'+id).set(o))});
 const vai=(a,b)=>{map.setView([a,b],Math.max(map.getZoom(),15),{animate:false});map.panBy([0,innerHeight*.2],{animate:false})};
 function openP(id){const p=pts.find(x=>x.id===id);if(!p)return;sel=id;show('info');vai(p.lat,p.lng)}
 /* João: visível e invisível */
@@ -300,7 +320,7 @@ $('f').onsubmit=async e=>{e.preventDefault();
  for(const[k,x]of[...Object.entries(H.sem),...Object.entries(H.ex)])if(arr(x).length!==x.length)return er('Complete o horário de '+(eData(k)?nomeD(k):DN[k].toLowerCase())+'.');
  const hoje=soma(agora().d,-1),ex=Object.fromEntries(Object.entries(H.ex).filter(([d])=>d>=hoje));
  $('save').disabled=true;$('save').textContent='Salvando';er('');
- try{const r=cur?db.doc('pontos/'+cur):db.collection('pontos').doc(),{loc:_,...o}=v;await write(r.id,()=>r.set({...o,lat:l[0],lng:l[1],logo,sem:H.sem,ex}));cur=null;$('q').value='';show('');map.setView(l,Math.max(map.getZoom(),15),{animate:false});toast('Salvo no mapa')}catch(x){er(fail(x))}
+ try{const r=cur?db.doc('pontos/'+cur):db.collection('pontos').doc(),{loc:_,...o}=v,{id:_i,...ant}=pts.find(x=>x.id===cur)||{};await write(r.id,()=>r.set({...ant,...o,lat:l[0],lng:l[1],logo,sem:H.sem,ex}));cur=null;$('q').value='';openP(r.id);toast('Salvo no mapa')}catch(x){er(fail(x))}
  $('save').disabled=false;$('save').textContent='Salvar'};
 $('del').onclick=async()=>{const p=pts.find(x=>x.id===cur);if(!p)return;const{id,...o}=p;try{await write(id,()=>db.doc('pontos/'+id).delete());show('');toast('Estabelecimento excluído',()=>write(id,()=>db.doc('pontos/'+id).set(o)).catch(x=>toast(fail(x))))}catch(x){$('fe').textContent=fail(x)}};
 function picking(on){$('pick').hidden=$('cross').hidden=!on;$('bar').hidden=$('top').hidden=on;$('sat').classList.toggle('fora',on);if(on){$('edit').hidden=$('msg').hidden=$('fit').hidden=$('me').hidden=true}else if(mode==='eu'){mode='';show('')}else show('edit')}
@@ -309,7 +329,7 @@ $('pn').onclick=()=>picking(false);
 $('py').onclick=()=>{const c=map.getCenter(),p={lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),at:Date.now()};
  if(mode==='eu'){picking(false);if(me||aoMarcar){quer=true;posta(p).then(()=>toast('Você está visível nesta posição')).catch(x=>toast(fail(x)))}else{guarda(p);draw();toast('Posição guardada. Você continua invisível.')}return}
  $('loc').value=p.lat+', '+p.lng;picking(false)};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('x'in d)show('');else if(d.o)openP(d.o);else if(d.e)form(pts.find(p=>p.id===d.e),true)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('x'in d)show('');else if(d.o)openP(d.o);else if(d.pg)LJ.abre(d.pg);else if(d.e)form(pts.find(p=>p.id===d.e),true)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view&&$('pick').hidden)show('')});
 $('login').onclick=()=>{show('ent');$('senha').focus()};
 $('ef').onsubmit=async e=>{e.preventDefault();$('ee').textContent='';let c=0;try{c=await dados.entrar($('senha').value)}catch{}if(c===200)return location.reload();$('ee').textContent=c===401?'Senha errada.':c===429?'Muitas tentativas. Espere um minuto.':'Não deu para entrar. Tente de novo.'};
