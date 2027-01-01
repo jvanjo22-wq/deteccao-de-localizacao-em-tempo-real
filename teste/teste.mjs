@@ -1,0 +1,28 @@
+import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
+import { api, entrar, tentativas } from "../lib/api.mjs";
+const { chromium } = createRequire("/")("playwright"); const assert = (c, m) => { console.log(c ? "ok  " : "FALHOU", m); if (!c) process.exitCode = 1; };
+const M = new Map(), store = { list: async () => ({ blobs: [...M.keys()].map(key => ({ key })) }), get: async k => JSON.parse(M.get(k) ?? "null"), setJSON: async (k, v) => { M.set(k, JSON.stringify(v)); }, delete: async k => { M.delete(k); } };
+let exato = true; const busca = async () => Response.json([{ lat: "-23.561414", lon: "-46.655881", display_name: "Avenida Paulista, São Paulo", address: { road: "Avenida Paulista", ...(exato ? { house_number: "1578" } : {}) } }]);
+const T = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webmanifest": "application/manifest+json" };
+const srv = http.createServer(async (q, s) => { const u = "http://localhost:8899" + q.url, p = new URL(u).pathname;
+  if (p.startsWith("/api/")) { const c = []; for await (const x of q) c.push(x); const r = new Request(u, { method: q.method, headers: q.headers, body: c.length ? Buffer.concat(c) : undefined });
+    const o = p === "/api/entrar" ? await entrar(r, "certa") : await api(r, store, "certa", busca); s.writeHead(o.status, Object.fromEntries(o.headers)); return s.end(Buffer.from(await o.arrayBuffer())); }
+  const f = path.join("public", p === "/" ? "index.html" : p); if (!fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { "content-type": T[path.extname(f)] || "" }); s.end(fs.readFileSync(f)); }).listen(8899);
+for (const [q, x] of [["Rua das Flores, 265 - Vila Nova (Zona Leste), São Paulo - SP, 01000-000", "Rua das Flores, 265, São Paulo, SP"], ["Av. Paulista 1578 São Paulo", "Avenida Paulista, 1578, São Paulo, SP"], ["Rua 25 de Março, 100, São Paulo - SP", "Rua 25 de Março, 100, São Paulo, SP"], ["Rua 25 de Março 100", "Rua 25 de Março, 100, São Paulo, SP"], ["Av. Brasil, nº 50, Campinas - SP", "Avenida Brasil, 50, Campinas, SP"]]) assert(tentativas(q)[0].q === x, q + " => " + tentativas(q)[0].q);
+const br = await chromium.launch();
+{ const g = await br.newPage(); for (const n of [180, 512]) { await g.setViewportSize({ width: n, height: n }); await g.setContent(`<body style="margin:0;background:#fff"><img style="width:100%" src="data:image/png;base64,${fs.readFileSync("public/logo.png", "base64")}">`); await g.screenshot({ path: `public/icone-${n}.png` }); } await g.close(); }
+const mk = async o => { const c = await br.newContext({ viewport: { width: 390, height: 844 }, ...o }); await c.route(u => u.hostname !== "localhost", r => r.abort()); c.setDefaultTimeout(4000); const p = await c.newPage(); p.on("pageerror", e => assert(false, "erro na página: " + e.message)); await p.goto("http://localhost:8899/"); await p.waitForTimeout(1500); return [c, p]; };
+const [c, p] = await mk({ geolocation: { latitude: -23.55, longitude: -46.63, accuracy: 10 }, permissions: ["geolocation"] }); const [, v] = await mk();
+assert(!await v.isVisible("#mais") && !await v.isVisible("#vis"), "visitante não vê cadastro nem visibilidade");
+assert(await v.evaluate(async () => (await fetch("/api/pontos/abcdef1", { method: "PUT", body: '{"nome":"x","lat":1,"lng":1}' })).status) === 403, "visitante não grava");
+assert(await v.evaluate(async () => (await fetch("/api/geo?q=abcdefgh")).status) === 403, "visitante não usa a busca");
+await p.click("#login"); await p.fill("#senha", "errada"); await p.click("#ef .pri"); await p.waitForTimeout(400); assert((await p.textContent("#ee")) === "Senha errada.", "senha errada recusada");
+await p.fill("#senha", "certa"); await p.click("#ef .pri"); await p.waitForTimeout(2500); assert(await p.isVisible("#mais"), "dono entra"); assert(!M.has("eu"), "dono começa invisível");
+await p.click("#mais"); await p.fill("#nome", "Barbearia Teste"); await p.fill("#end", "Av. Paulista, 1578, São Paulo - SP"); await p.screenshot({ path: process.env.OUT + "/form.png" });
+await p.click("#save"); await p.waitForTimeout(1500); let d = JSON.parse([...M.values()][0] ?? "{}"); assert(d.lat === -23.561414 && d.lng === -46.655881, "endereço exato vira ponto fixo direto no Salvar");
+exato = false; await p.click("#mais"); await p.click("[data-e]"); await p.fill("#end", "Rua Outra, 10, São Paulo - SP"); await p.click("#save"); await p.waitForTimeout(600); assert((await p.textContent("#fe")).startsWith("Confira"), "número não encontrado pede conferência"); await p.click("#save"); await p.waitForTimeout(800); assert(JSON.parse([...M.values()][0]).end.startsWith("Rua Outra"), "segundo Salvar confirma");
+await p.click("#vis"); await p.waitForTimeout(1500); let e = JSON.parse(M.get("eu") ?? "null"); assert(e?.lat === -23.55, "GPS grava posição");
+await c.setGeolocation({ latitude: -23.56, longitude: -46.64, accuracy: 10 }); await p.waitForTimeout(6000); await c.setGeolocation({ latitude: -23.561, longitude: -46.65, accuracy: 10 }); await p.waitForTimeout(3000); e = JSON.parse(M.get("eu")); assert(e.lat === -23.561, "GPS acompanha o movimento " + e.lat);
+await v.waitForTimeout(8500); assert(await v.isVisible("#me"), "visitante vê João ao vivo"); await v.click("#fit"); await v.waitForTimeout(1500); await v.screenshot({ path: process.env.OUT + "/visitante.png" });
+await p.click("#vis"); await p.waitForTimeout(800); assert(!M.has("eu"), "invisível apaga a posição"); await v.waitForTimeout(8500); assert(!await v.isVisible("#me"), "visitante deixa de ver");
+await br.close(); srv.close();
