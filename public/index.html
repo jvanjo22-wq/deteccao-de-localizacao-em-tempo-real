@@ -313,6 +313,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view&&$('pick').hid
 $('login').onclick=()=>{show('ent');$('senha').focus()};
 $('ef').onsubmit=async e=>{e.preventDefault();$('ee').textContent='';let c=0;try{c=await dados.entrar($('senha').value)}catch{}if(c===200)return location.reload();$('ee').textContent=c===401?'Senha errada.':c===429?'Muitas tentativas. Espere um minuto.':'Não deu para entrar. Tente de novo.'};
 $('q').oninput=draw;$('open').onclick=()=>show('list');$('novo').onclick=()=>form();$('mais').onclick=()=>pts.length?show('list'):form();
+const noGps=()=>$('onde').getAttribute('aria-pressed')==='true';
 const fit=()=>{const s=[...shown(),...(me?[me]:[])];if(s.length)map.fitBounds(s.map(p=>[p.lat,p.lng]),{paddingTopLeft:[60,220],paddingBottomRight:[70,140],maxZoom:16,animate:false})};$('fit').onclick=fit;
 setInterval(()=>{if(ready&&view!=='edit'&&$('pick').hidden)draw()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&view!=='edit'&&$('pick').hidden)draw()});
@@ -325,11 +326,11 @@ const off=t=>{if(!ready)$('msg').innerHTML='<b>Mapa indisponível agora</b>'+t};
  dono=(await u?.isOwner())??false;can=dono;$('login').hidden=dono;
  let um=true;db.doc('equipe/eu').onSnapshot(s=>{const v=s.exists?s.data():null;if(dono&&watch!==null&&me&&v&&v.at<=me.at)return;me=v&&num(v.lat)!==null&&num(v.lng)!==null?{lat:v.lat,lng:v.lng,at:num(v.at)??0}:null;
   if(!s.metadata?.fromCache&&um){um=false;if(me&&dono){quer=true;gps()}}
-  if(me&&!fitted&&!pts.length&&!view)map.setView([me.lat,me.lng],16,{animate:false});view==='edit'||!$('pick').hidden?0:draw()},()=>{});
+  if(me&&!fitted&&!pts.length&&!view&&!noGps())map.setView([me.lat,me.lng],16,{animate:false});view==='edit'||!$('pick').hidden?0:draw()},()=>{});
  db.collection('pontos').onSnapshot(s=>{
   pts=s.docs.map(x=>({...x.data(),id:x.id})).filter(p=>num(p.lat)!==null&&num(p.lng)!==null).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
   if(!s.metadata.fromCache||pts.length){clearTimeout(wait);ready=true}
-  if(!fitted&&pts.length){fitted=true;fit()}draw()},()=>{clearTimeout(wait);ready=false;$('msg').hidden=false;off('Feche e abra a página de novo.')})
+  if(!fitted&&pts.length){fitted=true;if(!noGps())fit()}draw()},()=>{clearTimeout(wait);ready=false;$('msg').hidden=false;off('Feche e abra a página de novo.')})
 })();
 }
 </script></body></html>

@@ -27,6 +27,6 @@ await v.waitForTimeout(8500); assert(await v.isVisible("#me"), "visitante vê Jo
 await p.click("#vis"); await p.waitForTimeout(800); assert(!M.has("eu"), "invisível apaga a posição"); await v.waitForTimeout(8500); assert(!await v.isVisible("#me"), "visitante deixa de ver");
 { const [c3, g] = await mk({ geolocation: { latitude: -23.5, longitude: -46.6, accuracy: 12 }, permissions: ["geolocation"] }); await g.goto("http://localhost:8899/#gps"); await g.reload(); await g.waitForTimeout(1500);
   assert(await g.isVisible(".aqui"), "link #gps mostra a localização sem senha"); assert(!M.has("eu"), "a localização do visitante não vai para o servidor"); await g.screenshot({ path: process.env.OUT + "/gps.png" });
-  const x = () => g.evaluate(() => document.querySelector(".aqui").getBoundingClientRect().x); await c3.setGeolocation({ latitude: -23.51, longitude: -46.61, accuracy: 12 }); await g.waitForTimeout(1200); assert(Math.abs(await x() - 184) < 6, "o mapa segue o ponto");
+  const x = () => g.evaluate(() => document.querySelector(".aqui").getBoundingClientRect().x); assert(Math.abs(await x() - 184) < 6, "os clientes não tiram o mapa da localização"); await c3.setGeolocation({ latitude: -23.51, longitude: -46.61, accuracy: 12 }); await g.waitForTimeout(1200); assert(Math.abs(await x() - 184) < 6, "o mapa segue o ponto");
   const [, n] = await mk(); await n.click("#onde"); await n.waitForTimeout(600); assert((await n.textContent("#tt")).includes("bloqueada"), "GPS bloqueado avisa"); }
 await br.close(); srv.close();
