@@ -164,7 +164,10 @@ const map=L.map('map',{zoomControl:false,minZoom:4,maxZoom:18}).setView([-23.525
 map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, GeoSampa, Natural Earth');
 const near=()=>{const z=map.getZoom(),c=$('map').classList;c.toggle('near',z>=12&&z<16);c.toggle('flat',z<14)};map.on('zoomend',near);near();map.on('zoomstart movestart',()=>mm?.getElement()?.classList.remove('anda'));
 for(const[n,zi]of[['base',210],['ruas',300],['dist',350]])map.createPane(n).style.zIndex=zi;map.getPane('ruas').style.pointerEvents='none';
-const EU={icone:()=>L.divIcon({className:'eu aquijoao',iconSize:[72,72],iconAnchor:[36,86],html:moeda(t=>face('eu.jpg',t),t=>face('eu.jpg',t))}),chegou:p=>{aqui={lat:+p[0].toFixed(6),lng:+p[1].toFixed(6)};temLocal=true;drawMe()},toque:()=>openMe(),falhou:()=>{if(fitted)fit();fitou=true}},ONDE=window.ondeEstou?.(map,t=>toast(t),location.pathname==='/joao'?EU:null);
+/* aparelho do João: marcado ao abrir /joao ou ao entrar; o link #gps desmarca */
+const meuAp=v=>{try{if(v===true)localStorage.setItem('dmovies-joao','1');if(v===false)localStorage.removeItem('dmovies-joao');return localStorage.getItem('dmovies-joao')==='1'}catch{return v===true}};
+const JOAO=location.pathname==='/joao'?meuAp(true)||true:location.hash==='#gps'?meuAp(false)&&false:meuAp();
+const EU={icone:()=>L.divIcon({className:'eu aquijoao',iconSize:[72,72],iconAnchor:[36,86],html:moeda(t=>face('eu.jpg',t),t=>face('eu.jpg',t))}),chegou:p=>{aqui={lat:+p[0].toFixed(6),lng:+p[1].toFixed(6)};temLocal=true;drawMe()},toque:()=>openMe(),falhou:()=>{if(fitted)fit();fitou=true}},ONDE=window.ondeEstou?.(map,t=>toast(t),JOAO?EU:null);
 window.fundoGoogle?.(map,t=>{if(dono)toast(t)});
 const J=u=>fetch(u).then(x=>{if(!x.ok)throw 0;return x.json()}),cv=L.canvas({pane:'ruas',padding:.25});
 const ll=a=>{let x=a[0],y=a[1];const o=[[y/1e5,x/1e5]];for(let i=2;i<a.length;i+=2)o.push([(y+=a[i+1])/1e5,(x+=a[i])/1e5]);return o};
@@ -361,7 +364,7 @@ const off=t=>{if(!ready)$('msg').innerHTML='<b>Mapa indisponível agora</b>'+t};
  const use=n=>window.dados?.[n]??null;
  const[d,u]=await Promise.all([use('db'),use('user')]);db=d;
  if(!db){clearTimeout(wait);off('Feche e abra a página de novo.');return}
- dono=(await u?.isOwner())??false;can=dono;$('login').hidden=dono;if(dono)ONDE?.moeda(EU);
+ dono=(await u?.isOwner())??false;can=dono;$('login').hidden=dono;if(dono){meuAp(true);ONDE?.moeda(EU)}
  let um=true;db.doc('equipe/eu').onSnapshot(s=>{const v=s.exists?s.data():null;if(dono&&watch!==null&&me&&v&&v.at<=me.at)return;me=v&&num(v.lat)!==null&&num(v.lng)!==null?{lat:v.lat,lng:v.lng,at:num(v.at)??0}:null;
   if(!s.metadata?.fromCache&&um){um=false;if(me&&dono){quer=true;gps()}}
   if(me&&!fitted&&!pts.length&&!view&&!noGps())map.setView([me.lat,me.lng],16,{animate:false});view==='edit'||!$('pick').hidden?0:draw()},()=>{});
