@@ -25,4 +25,8 @@ await p.click("#vis"); await p.waitForTimeout(1500); let e = JSON.parse(M.get("e
 await c.setGeolocation({ latitude: -23.56, longitude: -46.64, accuracy: 10 }); await p.waitForTimeout(6000); await c.setGeolocation({ latitude: -23.561, longitude: -46.65, accuracy: 10 }); await p.waitForTimeout(3000); e = JSON.parse(M.get("eu")); assert(e.lat === -23.561, "GPS acompanha o movimento " + e.lat);
 await v.waitForTimeout(8500); assert(await v.isVisible("#me"), "visitante vê João ao vivo"); await v.click("#fit"); await v.waitForTimeout(1500); await v.screenshot({ path: process.env.OUT + "/visitante.png" });
 await p.click("#vis"); await p.waitForTimeout(800); assert(!M.has("eu"), "invisível apaga a posição"); await v.waitForTimeout(8500); assert(!await v.isVisible("#me"), "visitante deixa de ver");
+{ const [c3, g] = await mk({ geolocation: { latitude: -23.5, longitude: -46.6, accuracy: 12 }, permissions: ["geolocation"] }); await g.goto("http://localhost:8899/#gps"); await g.reload(); await g.waitForTimeout(1500);
+  assert(await g.isVisible(".aqui"), "link #gps mostra a localização sem senha"); assert(!M.has("eu"), "a localização do visitante não vai para o servidor"); await g.screenshot({ path: process.env.OUT + "/gps.png" });
+  const x = () => g.evaluate(() => document.querySelector(".aqui").getBoundingClientRect().x); await c3.setGeolocation({ latitude: -23.51, longitude: -46.61, accuracy: 12 }); await g.waitForTimeout(1200); assert(Math.abs(await x() - 184) < 6, "o mapa segue o ponto");
+  const [, n] = await mk(); await n.click("#onde"); await n.waitForTimeout(600); assert((await n.textContent("#tt")).includes("bloqueada"), "GPS bloqueado avisa"); }
 await br.close(); srv.close();

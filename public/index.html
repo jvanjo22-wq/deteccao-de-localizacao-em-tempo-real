@@ -21,6 +21,7 @@ button{min-height:44px;border:0;border-radius:12px;background:none;cursor:pointe
 <style>
 #gm{position:absolute;inset:0;z-index:0;visibility:hidden}.g #gm{visibility:visible}.g #map{background:none}
 .g .leaflet-base-pane,.g .leaflet-ruas-pane,.g .leaflet-dist-pane,.g #map .nm,.g #map .leaflet-control-attribution{display:none}
+#onde{bottom:260px}#onde[aria-pressed=true]{color:#4da3ff}.aqui{border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 0 5px #2f8cff55,0 2px 8px #000a}
 #sat.fora{display:none}#sat{top:128px;width:auto;padding:0 14px;color:#fff}
 #map{position:absolute;inset:0;background:var(--sea);font:inherit;z-index:0}
 path.e{fill:var(--land);fill-opacity:1;stroke:#6b2b27;stroke-width:1.2;stroke-opacity:1}path.d{fill:none;stroke:#5a1f1c;stroke-width:1.5;stroke-opacity:1}
@@ -57,6 +58,7 @@ path.e{fill:var(--land);fill-opacity:1;stroke:#6b2b27;stroke-width:1.2;stroke-op
 <div id="top"><img id="logo" src="logo.png" alt="DMovies Academy" width="104" height="104"><input id="q" type="search" placeholder="Buscar" aria-label="Buscar estabelecimento"></div>
 <div id="msg" role="status"><b>Carregando o mapa</b></div>
 <button id="me" class="rd" hidden aria-label="Ver João no mapa"><img src="eu.jpg" alt=""></button>
+<button id="onde" class="rd" aria-pressed="false" aria-label="Mostrar onde eu estou"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 <button id="sat" class="rd" hidden aria-pressed="false">Satélite</button>
 <button id="fit" class="rd" hidden aria-label="Mostrar todos"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 <nav id="bar"><button id="mais" class="key" hidden aria-label="Adicionar ou alterar estabelecimento"><span><svg width="50" height="50" viewBox="0 0 50 50" fill="none" stroke="#fff" stroke-linecap="round"><circle cx="25" cy="25" r="21.5" stroke-width="3"/><path d="M25 14.5v21M14.5 25h21" stroke-width="5.5"/></svg></span></button>
@@ -119,6 +121,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:5px}
 <script src="leaflet/leaflet.js"></script>
 <script src="dados.js"></script>
 <script src="google.js"></script>
+<script src="onde.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -131,6 +134,7 @@ const map=L.map('map',{zoomControl:false,minZoom:4,maxZoom:18}).setView([-23.525
 map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, GeoSampa, Natural Earth');
 const near=()=>{const z=map.getZoom(),c=$('map').classList;c.toggle('near',z>=12&&z<16);c.toggle('flat',z<14)};map.on('zoomend',near);near();map.on('zoomstart movestart',()=>mm?.getElement()?.classList.remove('anda'));
 for(const[n,zi]of[['base',210],['ruas',300],['dist',350]])map.createPane(n).style.zIndex=zi;map.getPane('ruas').style.pointerEvents='none';
+window.ondeEstou?.(map,t=>toast(t));
 window.fundoGoogle?.(map,t=>{if(dono)toast(t)});
 const J=u=>fetch(u).then(x=>{if(!x.ok)throw 0;return x.json()}),cv=L.canvas({pane:'ruas',padding:.25});
 const ll=a=>{let x=a[0],y=a[1];const o=[[y/1e5,x/1e5]];for(let i=2;i<a.length;i+=2)o.push([(y+=a[i+1])/1e5,(x+=a[i])/1e5]);return o};
