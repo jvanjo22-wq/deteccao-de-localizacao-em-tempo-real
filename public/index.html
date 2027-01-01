@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>DMovies Academy</title>
 <meta name="description" content="Mapa ao vivo da DMovies Academy">
-<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-title" content="DMovies"><meta name="theme-color" content="#0a0909">
+<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" id="mf" href="app.webmanifest"><script>if(location.pathname==="/joao")document.getElementById("mf").href="joao.webmanifest"</script><meta name="apple-mobile-web-app-title" content="DMovies"><meta name="theme-color" content="#0a0909">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="leaflet/leaflet.css">
@@ -134,7 +134,7 @@ const map=L.map('map',{zoomControl:false,minZoom:4,maxZoom:18}).setView([-23.525
 map.attributionControl.setPrefix(false).addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, GeoSampa, Natural Earth');
 const near=()=>{const z=map.getZoom(),c=$('map').classList;c.toggle('near',z>=12&&z<16);c.toggle('flat',z<14)};map.on('zoomend',near);near();map.on('zoomstart movestart',()=>mm?.getElement()?.classList.remove('anda'));
 for(const[n,zi]of[['base',210],['ruas',300],['dist',350]])map.createPane(n).style.zIndex=zi;map.getPane('ruas').style.pointerEvents='none';
-window.ondeEstou?.(map,t=>toast(t));
+window.ondeEstou?.(map,t=>toast(t),location.pathname==='/joao'?{icone:()=>L.divIcon({className:'eu aquijoao',iconSize:[72,72],iconAnchor:[36,86],html:moeda(t=>face('eu.jpg',t),t=>face('eu.jpg',t))}),chegou:()=>{temLocal=true;drawMe()},toque:()=>openMe()}:null);
 window.fundoGoogle?.(map,t=>{if(dono)toast(t)});
 const J=u=>fetch(u).then(x=>{if(!x.ok)throw 0;return x.json()}),cv=L.canvas({pane:'ruas',padding:.25});
 const ll=a=>{let x=a[0],y=a[1];const o=[[y/1e5,x/1e5]];for(let i=2;i<a.length;i+=2)o.push([(y+=a[i+1])/1e5,(x+=a[i])/1e5]);return o};
@@ -222,8 +222,9 @@ function openP(id){const p=pts.find(x=>x.id===id);if(!p)return;sel=id;show('info
 const LS='dmovies-posicao';try{priv=JSON.parse(localStorage.getItem(LS))}catch{}if(num(priv?.lat)===null||num(priv?.lng)===null)priv=null;
 const guarda=p=>{priv=p;try{localStorage.setItem(LS,JSON.stringify(p))}catch{}};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'agora':m<60?'há '+m+' min':m<1440?'há '+Math.round(m/60)+' h':'em '+new Date(t).toLocaleDateString('pt-BR')};
+let temLocal=false;
 function drawMe(){const p=me||(dono?priv:null);$('me').hidden=!p||!$('pick').hidden;
- if(!p){mm?.remove();mm=null}else{if(!mm)mm=L.marker([p.lat,p.lng],{zIndexOffset:1000,title:'João',icon:L.divIcon({className:'eu',iconSize:[72,72],iconAnchor:[36,86],html:moeda(t=>face('eu.jpg',t),t=>face('eu.jpg',t))})}).addTo(map).on('click',openMe);const el=mm.getElement(),a=mm.getLatLng();if(a.lat!==p.lat||a.lng!==p.lng){if(map.distance(a,[p.lat,p.lng])<400){el.classList.add('anda');clearTimeout(mm.t);mm.t=setTimeout(()=>el.classList.remove('anda'),1100)}mm.setLatLng([p.lat,p.lng])}el.classList.toggle('oculto',!me)}
+ if(!p){mm?.remove();mm=null}else{if(!mm)mm=L.marker([p.lat,p.lng],{zIndexOffset:1000,title:'João',icon:L.divIcon({className:'eu',iconSize:[72,72],iconAnchor:[36,86],html:moeda(t=>face('eu.jpg',t),t=>face('eu.jpg',t))})}).addTo(map).on('click',openMe);const el=mm.getElement(),a=mm.getLatLng();if(a.lat!==p.lat||a.lng!==p.lng){if(map.distance(a,[p.lat,p.lng])<400){el.classList.add('anda');clearTimeout(mm.t);mm.t=setTimeout(()=>el.classList.remove('anda'),1100)}mm.setLatLng([p.lat,p.lng])}el.classList.toggle('oculto',!me);el.style.display=temLocal?'none':''}
  if(view==='eu'){if(!p)return show('');$('jt').textContent=me?'João está aqui':'Você está invisível';$('eb').innerHTML=`<p class="mut" style="margin:0">${me?'Posição atualizada '+esc(ago(p.at)):'Só você vê esta moeda. Ninguém mais recebe sua posição.'}</p>`+(me?`<a class="go pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+p.lat},${+p.lng}">Como chegar</a>`:'')+(dono?'<button class="sec full" id="mu">Mudar minha posição</button>':'')}}
 function openMe(){const p=me||priv;if(!p)return;show('eu');vai(p.lat,p.lng)}
 $('me').onclick=openMe;$('eb').onclick=e=>{if(e.target.id==='mu')pickMe()};
