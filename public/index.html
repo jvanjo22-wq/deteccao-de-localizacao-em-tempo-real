@@ -125,6 +125,7 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 <p class="err" id="pe" role="alert"></p><button class="pri full" id="psv">Salvar página</button></form></section>
 <div id="sv" role="dialog" aria-label="Stories" hidden><div id="sm"></div><div id="sb"></div><div id="sc"><div id="sn"></div><span id="sh"></span><button id="sx" aria-label="Fechar stories">×</button></div><button id="sa" aria-label="Anterior"></button><button id="sp" aria-label="Próximo"></button></div>
 <section class="sheet" id="ent" aria-label="Entrar" hidden><header><h2>Entrar</h2><button data-x>Fechar</button></header><form class="body" id="ef"><label style="margin-top:0">Senha<input id="senha" type="password" autocomplete="current-password"></label><p class="err" id="ee" role="alert"></p><button class="pri full">Entrar</button></form></section>
+<section class="sheet" id="criar" aria-label="Criar senha" hidden><header><h2>Criar sua senha</h2><button data-x>Fechar</button></header><form class="body" id="cf"><label style="margin-top:0">Senha nova, com 8 caracteres ou mais<input id="cs" type="password" maxlength="200" autocomplete="new-password"></label><label>Repita a senha<input id="cs2" type="password" maxlength="200" autocomplete="new-password"></label><p class="err" id="ce" role="alert"></p><button class="pri full">Criar e entrar</button></form></section>
 <section class="sheet" id="edit" aria-label="Cadastro" hidden><header><h2 id="et"></h2><button data-x>Cancelar</button></header>
 <form class="body" id="f" novalidate>
 <input type="file" id="arq" accept="image/*" aria-label="Logo do cliente"><div id="lp"><span id="lv"></span><label for="arq" id="lb" class="sec">Escolher logo</label></div>
@@ -228,7 +229,7 @@ for(const k of document.querySelectorAll('.key')){let ok=true,t0=0;
  k.addEventListener('click',e=>{if(!e.detail){k.classList.add('p');t0=Date.now();ok=som(false);up()}if(!ok)ac?.resume().then(()=>som(false)).catch(()=>{});else setTimeout(()=>som(true),90);ok=true})}
 /* telas */
 const shown=()=>{const q=norm($('q').value);return pts.filter(p=>!q||norm([p.nome,p.end,p.tipo].join(' ')).includes(q))};
-function show(v){view=v;for(const i of['list','info','eu','ent','pag','edit'])$(i).hidden=i!==v;draw()}
+function show(v){view=v;for(const i of['list','info','eu','ent','criar','pag','edit'])$(i).hidden=i!==v;draw()}
 function draw(){
  const s=shown(),ids=new Set(s.map(p=>p.id)),E=new Map(s.map(p=>[p.id,estado(p)]));
  for(const i in marks)if(!ids.has(i)){marks[i].remove();delete marks[i]}
@@ -344,6 +345,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view&&$('pick').hidden)show('')});
 $('login').onclick=()=>{show('ent');$('senha').focus()};
 $('ef').onsubmit=async e=>{e.preventDefault();$('ee').textContent='';let c=0;try{c=await dados.entrar($('senha').value)}catch{}if(c===200)return location.reload();$('ee').textContent=c===401?'Senha errada.':c===429?'Muitas tentativas. Espere um minuto.':'Não deu para entrar. Tente de novo.'};
+/* link de uso único para o dono criar a senha */
+const CV=/^#criar=([\w-]{20,})$/.exec(location.hash)?.[1];
+if(CV)dados.senha(CV).then(c=>{if(c===200)show('criar');else toast(c===403?'Este link já foi usado ou venceu.':'Não deu para abrir o link. Tente de novo.')}).catch(()=>toast('Sem conexão. Abra o link de novo.'));
+$('cf').onsubmit=async e=>{e.preventDefault();const s=$('cs').value,er=t=>$('ce').textContent=t;if(s.length<8)return er('Use 8 caracteres ou mais.');if(s!==$('cs2').value)return er('As duas senhas estão diferentes.');er('');let c=0;try{c=await dados.senha(CV,s)}catch{}
+ if(c===200){history.replaceState(null,'','/');return location.reload()}er(c===403?'Este link já foi usado ou venceu.':c===429?'Muitas tentativas. Espere um minuto.':'Não deu para criar. Tente de novo.')};
 $('q').oninput=draw;$('open').onclick=()=>show('list');$('novo').onclick=()=>form();$('mais').onclick=()=>pts.length?show('list'):form();
 const noGps=()=>$('onde').getAttribute('aria-pressed')==='true';
 const fit=()=>{const s=[...shown(),...(me?[me]:[])];if(s.length)map.fitBounds(s.map(p=>[p.lat,p.lng]),{paddingTopLeft:[60,220],paddingBottomRight:[70,140],maxZoom:16,animate:false})};$('fit').onclick=()=>{ONDE?.solta();fit()};

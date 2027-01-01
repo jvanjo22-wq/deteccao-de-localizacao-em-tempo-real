@@ -1,12 +1,13 @@
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
-import { api, entrar, tentativas } from "../lib/api.mjs";
+import { createHash } from "node:crypto"; import { api, criaSenha, entrar, tentativas } from "../lib/api.mjs";
 const { chromium } = createRequire("/")("playwright"); const assert = (c, m) => { console.log(c ? "ok  " : "FALHOU", m); if (!c) process.exitCode = 1; };
 const M = new Map(), store = { list: async () => ({ blobs: [...M.keys()].map(key => ({ key })) }), get: async k => JSON.parse(M.get(k) ?? "null"), setJSON: async (k, v) => { M.set(k, JSON.stringify(v)); }, delete: async k => { M.delete(k); } };
 let exato = true; const busca = async () => Response.json([{ lat: "-23.561414", lon: "-46.655881", display_name: "Avenida Paulista, São Paulo", address: { road: "Avenida Paulista", ...(exato ? { house_number: "1578" } : {}) } }]);
+const CODIGO = "codigo-de-teste-123456789", CONVITE = createHash("sha256").update(CODIGO).digest("hex") + "." + (Date.now() + 1e6), C = new Map(), cofre = { get: async k => C.get(k) ?? null, setJSON: async (k, v) => { C.set(k, v); } };
 const T = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webmanifest": "application/manifest+json" };
 const srv = http.createServer(async (q, s) => { const u = "http://localhost:8899" + q.url, p = new URL(u).pathname;
   if (p.startsWith("/api/")) { const c = []; for await (const x of q) c.push(x); const r = new Request(u, { method: q.method, headers: q.headers, body: c.length ? Buffer.concat(c) : undefined });
-    const o = p === "/api/entrar" ? await entrar(r, "certa") : await api(r, store, "certa", { busca }); s.writeHead(o.status, Object.fromEntries(o.headers)); return s.end(Buffer.from(await o.arrayBuffer())); }
+    const o = p === "/api/entrar" ? await entrar(r, "certa", cofre) : p === "/api/senha" ? await criaSenha(r, "certa", cofre, CONVITE) : await api(r, store, "certa", { busca, cofre }); s.writeHead(o.status, Object.fromEntries(o.headers)); return s.end(Buffer.from(await o.arrayBuffer())); }
   const f = path.join("public", p === "/" || p === "/joao" ? "index.html" : p); if (!fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { "content-type": T[path.extname(f)] || "" }); s.end(fs.readFileSync(f)); }).listen(8899);
 for (const [q, x] of [["Rua das Flores, 265 - Vila Nova (Zona Leste), São Paulo - SP, 01000-000", "Rua das Flores, 265, São Paulo, SP"], ["Av. Paulista 1578 São Paulo", "Avenida Paulista, 1578, São Paulo, SP"], ["Rua 25 de Março, 100, São Paulo - SP", "Rua 25 de Março, 100, São Paulo, SP"], ["Rua 25 de Março 100", "Rua 25 de Março, 100, São Paulo, SP"], ["Av. Brasil, nº 50, Campinas - SP", "Avenida Brasil, 50, Campinas, SP"]]) assert(tentativas(q)[0].q === x, q + " => " + tentativas(q)[0].q);
 const br = await chromium.launch();
@@ -33,4 +34,14 @@ await p.click("#vis"); await p.waitForTimeout(800); assert(!M.has("eu"), "invis�
   assert(await g.isVisible(".aquijoao .co") && !await g.isVisible(".aqui"), "/joao mostra a moeda 3D no lugar do ponto azul"); assert(Math.abs(await y() - 195) < 4, "moeda no centro"); await g.screenshot({ path: process.env.OUT + "/joao.png" });
   await c3.setGeolocation({ latitude: -23.5104, longitude: -46.6104, accuracy: 12 }); await g.waitForTimeout(2200); assert(Math.abs(await y() - 195) < 4, "moeda anda e o mapa acompanha"); assert(!M.has("eu"), "/joao não publica a posição sem senha");
   const [, n] = await mk(); await n.click("#onde"); await n.waitForTimeout(600); assert((await n.textContent("#tt")).includes("bloqueada"), "GPS bloqueado avisa"); }
+{ const [k, s] = await mk(), st = (u, b) => s.evaluate(async ([u, b]) => (await fetch(u, { method: "POST", body: JSON.stringify(b) })).status, [u, b]);
+  assert(await st("/api/senha", { convite: "outro-codigo-qualquer-000", nova: "invasor123" }) === 403 && await st("/api/senha", { nova: "invasor123" }) === 403, "visitante não cria senha");
+  assert((await criaSenha(new Request("http://x", { method: "POST", body: JSON.stringify({ convite: CODIGO }) }), "certa", cofre, CONVITE.split(".")[0] + ".1")).status === 403, "convite vencido não vale");
+  assert(await p.evaluate(async () => (await (await fetch("/api/dados")).json()).dono), "sessão antiga vale antes da troca");
+  await s.goto("http://localhost:8899/#criar=" + CODIGO); await s.reload(); await s.waitForSelector("#criar:not([hidden])"); await s.fill("#cs", "curta"); await s.click("#cf .pri"); assert((await s.textContent("#ce")).includes("8"), "senha curta avisa");
+  await s.fill("#cs", "minha senha nova"); await s.fill("#cs2", "outra"); await s.click("#cf .pri"); assert((await s.textContent("#ce")).includes("diferentes"), "senhas diferentes avisam"); await s.screenshot({ path: process.env.OUT + "/criar.png" });
+  await s.fill("#cs2", "minha senha nova"); await s.click("#cf .pri"); await s.waitForSelector("#mais:not([hidden])"); assert(!s.url().includes("criar"), "criou a senha e entrou");
+  assert(!JSON.stringify([...C]).includes("minha senha"), "senha guardada só como hash");
+  assert(!await p.evaluate(async () => (await (await fetch("/api/dados")).json()).dono), "sessão antiga cai"); assert(await st("/api/entrar", { senha: "certa" }) === 401, "senha antiga não vale"); assert(await st("/api/entrar", { senha: "minha senha nova" }) === 200, "senha nova entra");
+  assert(await st("/api/senha", { convite: CODIGO, nova: "de novo 123" }) === 403, "link só funciona uma vez"); }
 await br.close(); srv.close();

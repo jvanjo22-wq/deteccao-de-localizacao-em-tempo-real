@@ -29,6 +29,7 @@ const pronto = (async () => { for (let i = 0; i < 3 && !ult; i++) { await puxa()
 const dono = async () => { await pronto; return !!ult?.dono; };
 window.dados = { db, user: { isOwner: dono, canEdit: dono, can: dono },
   geo: async q => { const r = await fetch("/api/geo?q=" + encodeURIComponent(q)); if (!r.ok) throw { code: r.status === 403 ? "invalid_argument" : "falha" }; return r.json(); },
+  senha: async (convite, nova) => (await fetch("/api/senha", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ convite, nova }) })).status,
   entrar: async senha => (await fetch("/api/entrar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ senha }) })).status };
 setInterval(() => { if (!document.hidden) puxa(); }, EP);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) puxa(); });
