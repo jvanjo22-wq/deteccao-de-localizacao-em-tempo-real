@@ -4,7 +4,7 @@ const { chromium } = createRequire("/")("playwright"); export const assert = (c,
 export const M = new Map(), store = { list: async ({ prefix = "" } = {}) => ({ blobs: [...M.keys()].filter(k => k.startsWith(prefix)).map(key => ({ key })) }), get: async k => JSON.parse(M.get(k) ?? "null"), setJSON: async (k, v) => { M.set(k, JSON.stringify(v)); }, delete: async k => { M.delete(k); } };
 export const modo = { exato: true }; const busca = async () => Response.json([{ lat: "-23.561414", lon: "-46.655881", display_name: "Avenida Paulista, São Paulo", address: { road: "Avenida Paulista", ...(modo.exato ? { house_number: "1578" } : {}) } }]);
 const T = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webmanifest": "application/manifest+json" };
-const PORTA = +process.env.PORTA || 8899;
+const PORTA = +process.env.PORTA || 8896;
 export const srv = http.createServer(async (q, s) => { const u = `http://localhost:${PORTA}` + q.url, p = new URL(u).pathname;
   if (p.startsWith("/api/")) { const c = []; for await (const x of q) c.push(x); const r = new Request(u, { method: q.method, headers: q.headers, body: c.length ? Buffer.concat(c) : undefined });
     const o = p === "/api/entrar" ? await entrar(r, "certa") : await api(r, store, "certa", { busca }); s.writeHead(o.status, Object.fromEntries(o.headers)); return s.end(Buffer.from(await o.arrayBuffer())); }
