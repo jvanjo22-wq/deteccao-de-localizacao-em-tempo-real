@@ -2,19 +2,21 @@
 {
 const EP = 8000; let tag = "", ult = null, parado = false, falhas = 0; const ouve = [];
 const id = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), b => "abcdefghijklmnopqrstuvwxyz012345"[b & 31]).join("");
+let chave = ""; try { chave = localStorage.getItem("dmovies-aparelho") || ""; } catch {}
+if (!/^[0-9a-f]{32}$/.test(chave)) { chave = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join(""); try { localStorage.setItem("dmovies-aparelho", chave); } catch {} }
 const avisa = o => { const s = JSON.stringify(o.pega(ult)); if (s !== o.s) { o.s = s; o.ok(o.pega(ult)); } };
 async function puxa() {
   if (parado) return; parado = true;
   try {
-    const r = await fetch("/api/dados", { headers: tag ? { "if-none-match": tag } : {}, cache: "no-store" });
+    const r = await fetch("/api/dados", { headers: { "x-aparelho": chave, ...(tag && { "if-none-match": tag }) }, cache: "no-store" });
     if (r.status !== 304) { if (!r.ok) throw 0; ult = await r.json(); tag = r.headers.get("etag") || ""; ouve.forEach(avisa); }
     falhas = 0;
   } catch { if (++falhas === 3 && !ult) ouve.forEach(o => o.erro?.()); }
   parado = false;
 }
 const envia = async (m, u, v) => {
-  const r = await fetch(u, { method: m, headers: { "content-type": "application/json" }, body: v ? JSON.stringify(v) : undefined });
-  if (!r.ok) throw { code: r.status === 403 ? "invalid_argument" : r.status === 409 || r.status === 404 ? "parado" : "falha" };
+  const r = await fetch(u, { method: m, headers: { "content-type": "application/json", "x-aparelho": chave }, body: v ? JSON.stringify(v) : undefined });
+  if (!r.ok) throw { code: r.status === 403 ? "invalid_argument" : r.status === 409 || r.status === 404 ? "parado" : r.status === 429 ? "cheio" : "falha" };
   while (parado) await new Promise(r => setTimeout(r, 50));
   await puxa();
 };

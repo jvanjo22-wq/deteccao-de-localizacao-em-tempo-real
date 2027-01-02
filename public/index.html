@@ -98,7 +98,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:5px}
 <section class="sheet" id="eu" aria-label="Posição do João" hidden><header><h2 id="jt"></h2><button data-x>Fechar</button></header><div class="body" id="eb"></div></section>
 <section class="sheet" id="disp" aria-label="Dispositivos" hidden><header><h2>Dispositivos</h2><button data-x>Fechar</button></header><div class="body"><button class="pri full" id="dnovo" style="margin:4px 0 14px">Novo dispositivo</button><div id="dl"></div></div></section>
 <section class="sheet" id="dv" aria-label="Posição do dispositivo" hidden><header><h2 id="dvt"></h2><button data-x>Fechar</button></header><div class="body" id="dvb"></div></section>
-<section class="sheet" id="dform" aria-label="Cadastro de dispositivo" hidden><header><h2 id="dft"></h2><button data-x>Cancelar</button></header><form class="body" id="df" novalidate><label style="margin-top:0">Tipo<select id="dtipo"></select></label><p class="mut" id="dh" style="margin:8px 0 0"></p><label>Nome<input id="dnome" maxlength="40" placeholder="Ex.: Ray-Ban do João" autocomplete="off"></label><p class="err" id="dfe" role="alert"></p><button class="pri full" id="dsave">Salvar</button><button type="button" id="ddel" class="full" style="color:var(--lit)" hidden>Excluir dispositivo</button></form></section>
+<section class="sheet" id="dform" aria-label="Cadastro de dispositivo" hidden><header><h2 id="dft"></h2><button data-x>Cancelar</button></header><form class="body" id="df" novalidate><label style="margin-top:0">Tipo<select id="dtipo"></select></label><p class="mut" id="dh" style="margin:8px 0 0"></p><label>Nome<input id="dnome" maxlength="40" placeholder="Ex.: Ray-Ban do João" autocomplete="off"></label><p class="mut" style="margin:10px 0 0">Enquanto o aparelho envia a posição, qualquer pessoa que abrir o mapa pode ver.</p><p class="err" id="dfe" role="alert"></p><button class="pri full" id="dsave">Salvar</button><button type="button" id="ddel" class="full" style="color:var(--lit)" hidden>Excluir dispositivo</button></form></section>
 <section class="sheet" id="ent" aria-label="Entrar" hidden><header><h2>Entrar</h2><button data-x>Fechar</button></header><form class="body" id="ef"><label style="margin-top:0">Senha<input id="senha" type="password" autocomplete="current-password"></label><p class="err" id="ee" role="alert"></p><button class="pri full">Entrar</button></form></section>
 <section class="sheet" id="edit" aria-label="Cadastro" hidden><header><h2 id="et"></h2><button data-x>Cancelar</button></header>
 <form class="body" id="f" novalidate>
@@ -332,7 +332,7 @@ const off=t=>{if(!ready)$('msg').innerHTML='<b>Mapa indisponível agora</b>'+t};
  const[d,u]=await Promise.all([use('db'),use('user')]);db=d;
  if(!db){clearTimeout(wait);off('Feche e abra a página de novo.');return}
  dono=(await u?.isOwner())??false;can=dono;$('login').hidden=dono;
- D.inicia(db,dono);
+ D.inicia(db);
  let um=true;db.doc('equipe/eu').onSnapshot(s=>{const v=s.exists?s.data():null;if(dono&&watch!==null&&me&&v&&v.at<=me.at)return;me=v&&num(v.lat)!==null&&num(v.lng)!==null?{lat:v.lat,lng:v.lng,at:num(v.at)??0}:null;
   if(!s.metadata?.fromCache&&um){um=false;if(me&&dono){quer=true;gps()}}
   if(me&&!fitted&&!pts.length&&!view&&!noGps())map.setView([me.lat,me.lng],16,{animate:false});view==='edit'||!$('pick').hidden?0:draw()},()=>{});
