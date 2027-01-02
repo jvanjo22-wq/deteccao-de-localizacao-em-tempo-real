@@ -14,17 +14,17 @@ async function puxa() {
 }
 const envia = async (m, u, v) => {
   const r = await fetch(u, { method: m, headers: { "content-type": "application/json" }, body: v ? JSON.stringify(v) : undefined });
-  if (!r.ok) throw { code: r.status === 403 ? "invalid_argument" : "falha" };
+  if (!r.ok) throw { code: r.status === 403 ? "invalid_argument" : r.status === 409 || r.status === 404 ? "parado" : "falha" };
   while (parado) await new Promise(r => setTimeout(r, 50));
   await puxa();
 };
 const meta = { fromCache: false };
 const assina = (pega, ok, erro) => { const o = { pega, ok: v => ok(v), erro }; ouve.push(o); if (ult) avisa(o); };
-const doc = p => { const i = p.split("/")[1], eu = p === "equipe/eu", u = eu ? "/api/eu" : "/api/pontos/" + i;
+const doc = p => { const i = p.split("/")[1], eu = p === "equipe/eu", u = eu ? "/api/eu" : "/api/" + p;
   return { id: i, set: v => envia("PUT", u, v), delete: () => envia("DELETE", u),
     onSnapshot: (ok, e) => assina(d => d.eu, v => ok({ exists: !!v, data: () => v, metadata: meta }), e) }; };
 const db = { doc, collection: n => ({ doc: () => doc(n + "/" + id()),
-  onSnapshot: (ok, e) => assina(d => d.pontos, v => ok({ docs: v.map(({ id, ...o }) => ({ id, data: () => o })), metadata: meta }), e) }) };
+  onSnapshot: (ok, e) => assina(d => d[n] ?? [], v => ok({ docs: v.map(({ id, ...o }) => ({ id, data: () => o })), metadata: meta }), e) }) };
 const pronto = (async () => { for (let i = 0; i < 3 && !ult; i++) { await puxa(); if (!ult) await new Promise(r => setTimeout(r, 1200)); } })();
 const dono = async () => { await pronto; return !!ult?.dono; };
 window.dados = { db, user: { isOwner: dono, canEdit: dono, can: dono },

@@ -37,7 +37,7 @@ path.e{fill:var(--land);fill-opacity:1;stroke:#6b2b27;stroke-width:1.2;stroke-op
 .led{display:none;position:absolute;inset:-7px;border-radius:50%;border:4px solid var(--on);box-shadow:0 0 8px var(--on),0 0 24px #1fe065,inset 0 0 10px var(--on);animation:led 1.8s ease-in-out infinite}
 .aberto{--b1:#0c6b30;--b2:#1aa34e;--b3:#46f283}.aberto .led{display:block}
 .fechado{--b1:#3f3f3f;--b2:#5e5e5e;--b3:#8c8c8c;opacity:.5}.fechado .fc{filter:grayscale(1) brightness(.8)}
-.oculto{opacity:.4}.anda{transition:transform 1s linear}
+.disp{--b1:#0d3a80;--b2:#1f5fbf;--b3:#4da3ff}.lg.disp{color:#1f5fbf;border-color:#4da3ff}.disp .fc{color:#1f5fbf}.disp.eu::after{left:9px;right:9px;bottom:-16px;height:8px}.dbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.oculto{opacity:.4}.anda{transition:transform 1s linear}
 .flat .bo{animation:none;transform:scale(.62)}.flat .co{animation:none}.flat .co u,.flat .eu::after{display:none}
 @keyframes boia{50%{transform:translateY(-14px)}}@keyframes somb{50%{transform:scale(.6);opacity:.5}}@keyframes led{50%{opacity:.5}}
 @keyframes gira{0%,35%{transform:rotateX(8deg) rotateY(-24deg)}50%,55%{transform:rotateX(8deg) rotateY(180deg)}80%,100%{transform:rotateX(8deg) rotateY(336deg)}}
@@ -93,9 +93,12 @@ label input,label select,label textarea{display:block;width:100%;margin-top:5px}
 #cross{position:absolute;z-index:3;left:50%;top:50%;width:44px;height:44px;margin:-22px;pointer-events:none;color:var(--lit)}
 #toast{position:absolute;z-index:6;left:12px;right:12px;top:12px;max-width:460px;margin:auto;display:flex;align-items:center;justify-content:space-between;background:#fff;color:#141414;border-radius:14px;padding:8px 8px 8px 16px;min-height:52px}
 </style>
-<section class="sheet" id="list" aria-label="Estabelecimentos" hidden><header><h2 id="lt"></h2><button data-x>Fechar</button></header><div class="body"><button class="pri full" id="novo" style="margin:4px 0 14px">Novo estabelecimento</button><div id="rows"></div></div></section>
+<section class="sheet" id="list" aria-label="Estabelecimentos" hidden><header><h2 id="lt"></h2><button data-x>Fechar</button></header><div class="body"><button class="pri full" id="novo" style="margin:4px 0 14px">Novo estabelecimento</button><button class="sec full" id="dbt" style="margin:0 0 14px" hidden>Dispositivos</button><div id="rows"></div></div></section>
 <section class="sheet" id="info" aria-label="Detalhes" hidden><header><h2 id="it"></h2><button data-x>Fechar</button></header><div class="body" id="ib"></div></section>
 <section class="sheet" id="eu" aria-label="Posição do João" hidden><header><h2 id="jt"></h2><button data-x>Fechar</button></header><div class="body" id="eb"></div></section>
+<section class="sheet" id="disp" aria-label="Dispositivos" hidden><header><h2>Dispositivos</h2><button data-x>Fechar</button></header><div class="body"><button class="pri full" id="dnovo" style="margin:4px 0 14px">Novo dispositivo</button><div id="dl"></div></div></section>
+<section class="sheet" id="dv" aria-label="Posição do dispositivo" hidden><header><h2 id="dvt"></h2><button data-x>Fechar</button></header><div class="body" id="dvb"></div></section>
+<section class="sheet" id="dform" aria-label="Cadastro de dispositivo" hidden><header><h2 id="dft"></h2><button data-x>Cancelar</button></header><form class="body" id="df" novalidate><label style="margin-top:0">Tipo<select id="dtipo"></select></label><p class="mut" id="dh" style="margin:8px 0 0"></p><label>Nome<input id="dnome" maxlength="40" placeholder="Ex.: Ray-Ban do João" autocomplete="off"></label><p class="err" id="dfe" role="alert"></p><button class="pri full" id="dsave">Salvar</button><button type="button" id="ddel" class="full" style="color:var(--lit)" hidden>Excluir dispositivo</button></form></section>
 <section class="sheet" id="ent" aria-label="Entrar" hidden><header><h2>Entrar</h2><button data-x>Fechar</button></header><form class="body" id="ef"><label style="margin-top:0">Senha<input id="senha" type="password" autocomplete="current-password"></label><p class="err" id="ee" role="alert"></p><button class="pri full">Entrar</button></form></section>
 <section class="sheet" id="edit" aria-label="Cadastro" hidden><header><h2 id="et"></h2><button data-x>Cancelar</button></header>
 <form class="body" id="f" novalidate>
@@ -122,6 +125,7 @@ label input,label select,label textarea{display:block;width:100%;margin-top:5px}
 <script src="dados.js"></script>
 <script src="google.js"></script>
 <script src="onde.js"></script>
+<script src="dispositivos.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -199,7 +203,7 @@ for(const k of document.querySelectorAll('.key')){let ok=true,t0=0;
  k.addEventListener('click',e=>{if(!e.detail){k.classList.add('p');t0=Date.now();ok=som(false);up()}if(!ok)ac?.resume().then(()=>som(false)).catch(()=>{});else setTimeout(()=>som(true),90);ok=true})}
 /* telas */
 const shown=()=>{const q=norm($('q').value);return pts.filter(p=>!q||norm([p.nome,p.end,p.tipo].join(' ')).includes(q))};
-function show(v){view=v;for(const i of['list','info','eu','ent','edit'])$(i).hidden=i!==v;draw()}
+function show(v){view=v;for(const i of['list','info','eu','ent','edit','disp','dv','dform'])$(i).hidden=i!==v;draw()}
 function draw(){
  const s=shown(),ids=new Set(s.map(p=>p.id)),E=new Map(s.map(p=>[p.id,estado(p)]));
  for(const i in marks)if(!ids.has(i)){marks[i].remove();delete marks[i]}
@@ -207,10 +211,10 @@ function draw(){
   if(!m||m.k!==k){m?.remove();const f=t=>img(p.logo)?face(img(p.logo),t):`<span class="fc" style="transform:${t}">${ini(p.nome)}</span>`;
    m=marks[p.id]=L.marker([p.lat,p.lng],{title:p.nome,icon:L.divIcon({className:'eu',iconSize:[66,66],iconAnchor:[33,80],html:moeda(f,f)})}).addTo(map).on('click',()=>openP(p.id));m.k=k}
   m.setLatLng([p.lat,p.lng]);const el=m.getElement().classList,c=E.get(p.id).c;el.toggle('aberto',c==='aberto');el.toggle('fechado',c==='fechado')}
- drawMe();
+ drawMe();D.pinta(view);const dp=D.posicoes().length>0;
  $('mais').hidden=$('novo').hidden=!can;$('vis').hidden=!dono;$('vis').setAttribute('aria-pressed',!!me);$('vt').textContent=me?'Visível':'Invisível';$('risco').style.display=me?'none':'';
- $('fit').hidden=!(s.length||me)||!$('pick').hidden;
- if(ready){$('msg').hidden=!!view||s.length>0||!!me||!$('pick').hidden;$('msg').innerHTML=pts.length?'<b>Nada encontrado</b>Tente outra busca.':can?'<b>Nenhum estabelecimento ainda</b>Toque no botão + para cadastrar o primeiro.':'<b>Nada no mapa agora</b>Os estabelecimentos aparecem aqui quando forem cadastrados.'}
+ $('fit').hidden=!(s.length||me||dp)||!$('pick').hidden;
+ if(ready){$('msg').hidden=!!view||s.length>0||!!me||dp||!$('pick').hidden;$('msg').innerHTML=pts.length?'<b>Nada encontrado</b>Tente outra busca.':can?'<b>Nenhum estabelecimento ainda</b>Toque no botão + para cadastrar o primeiro.':'<b>Nada no mapa agora</b>Os estabelecimentos aparecem aqui quando forem cadastrados.'}
  $('lt').textContent=s.length===1?'1 estabelecimento':s.length+' estabelecimentos';
  if(view==='list')$('rows').innerHTML=s.map(p=>{const e=E.get(p.id);return`<div class="row">${lg(p,e.c)}<div><button class="nome" data-o="${esc(p.id)}">${esc(p.nome)}</button><div class="st ${e.c}">${esc(e.t)}</div></div>${can?`<button class="sec" data-e="${esc(p.id)}">Alterar</button>`:''}</div>`}).join('')||'<p class="mut">Nada para mostrar.</p>';
  if(view==='info'){const p=pts.find(x=>x.id===sel);if(!p)return show('');const e=estado(p),n=agora();$('it').textContent=p.nome;
@@ -246,6 +250,8 @@ $('vis').onclick=async()=>{
  if(priv){try{await posta(priv);toast('Você está visível')}catch(x){quer=false;return toast(fail(x))}gps(()=>toast('Visível na última posição salva. Libere a localização do navegador para o mapa te seguir.'))}
  else gps(()=>{quer=false;para();toast('Marque onde você está');pickMe(true)})};
 let aoMarcar=false;const pickMe=v=>{aoMarcar=!!v;show('');mode='eu';picking(true);const p=me||priv;if(p)map.setView([p.lat,p.lng],16,{animate:false})};
+/* dispositivos */
+const D=window.dispositivos({map,$,esc,ago,toast,fail,write,show,moeda,vai,mudou:()=>{if(view!=='edit'&&$('pick').hidden)draw()},marca:p=>{show('');mode='disp';picking(true);if(p)map.setView([p.lat,p.lng],16,{animate:false})}});
 /* cadastro */
 function toast(t,u){$('tt').textContent=t;$('undo').hidden=!u;$('undo').onclick=()=>{$('toast').hidden=true;u?.()};$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,u?8000:4500)}
 function write(id,fn){return chain[id]=(chain[id]||Promise.resolve()).catch(()=>{}).then(fn)}
@@ -303,10 +309,11 @@ $('f').onsubmit=async e=>{e.preventDefault();
  try{const r=cur?db.doc('pontos/'+cur):db.collection('pontos').doc(),{loc:_,...o}=v;await write(r.id,()=>r.set({...o,lat:l[0],lng:l[1],logo,sem:H.sem,ex}));cur=null;$('q').value='';show('');map.setView(l,Math.max(map.getZoom(),15),{animate:false});toast('Salvo no mapa')}catch(x){er(fail(x))}
  $('save').disabled=false;$('save').textContent='Salvar'};
 $('del').onclick=async()=>{const p=pts.find(x=>x.id===cur);if(!p)return;const{id,...o}=p;try{await write(id,()=>db.doc('pontos/'+id).delete());show('');toast('Estabelecimento excluído',()=>write(id,()=>db.doc('pontos/'+id).set(o)).catch(x=>toast(fail(x))))}catch(x){$('fe').textContent=fail(x)}};
-function picking(on){$('pick').hidden=$('cross').hidden=!on;$('bar').hidden=$('top').hidden=on;$('sat').classList.toggle('fora',on);if(on){$('edit').hidden=$('msg').hidden=$('fit').hidden=$('me').hidden=true}else if(mode==='eu'){mode='';show('')}else show('edit')}
+function picking(on){$('pick').hidden=$('cross').hidden=!on;$('bar').hidden=$('top').hidden=on;$('sat').classList.toggle('fora',on);if(on){$('edit').hidden=$('msg').hidden=$('fit').hidden=$('me').hidden=true}else if(mode==='eu'){mode='';show('')}else if(mode==='disp'){mode='';show('disp')}else show('edit')}
 $('pk').onclick=()=>{let l;try{l=loc($('loc').value)}catch{}picking(true);if(l)map.setView(l,16,{animate:false})};
 $('pn').onclick=()=>picking(false);
 $('py').onclick=()=>{const c=map.getCenter(),p={lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6),at:Date.now()};
+ if(mode==='disp'){picking(false);D.marcou(p);return}
  if(mode==='eu'){picking(false);if(me||aoMarcar){quer=true;posta(p).then(()=>toast('Você está visível nesta posição')).catch(x=>toast(fail(x)))}else{guarda(p);draw();toast('Posição guardada. Você continua invisível.')}return}
  $('loc').value=p.lat+', '+p.lng;picking(false)};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('x'in d)show('');else if(d.o)openP(d.o);else if(d.e)form(pts.find(p=>p.id===d.e),true)});
@@ -315,7 +322,7 @@ $('login').onclick=()=>{show('ent');$('senha').focus()};
 $('ef').onsubmit=async e=>{e.preventDefault();$('ee').textContent='';let c=0;try{c=await dados.entrar($('senha').value)}catch{}if(c===200)return location.reload();$('ee').textContent=c===401?'Senha errada.':c===429?'Muitas tentativas. Espere um minuto.':'Não deu para entrar. Tente de novo.'};
 $('q').oninput=draw;$('open').onclick=()=>show('list');$('novo').onclick=()=>form();$('mais').onclick=()=>pts.length?show('list'):form();
 const noGps=()=>$('onde').getAttribute('aria-pressed')==='true';
-const fit=()=>{const s=[...shown(),...(me?[me]:[])];if(s.length)map.fitBounds(s.map(p=>[p.lat,p.lng]),{paddingTopLeft:[60,220],paddingBottomRight:[70,140],maxZoom:16,animate:false})};$('fit').onclick=fit;
+const fit=()=>{const s=[...shown(),...(me?[me]:[]),...D.posicoes()];if(s.length)map.fitBounds(s.map(p=>[p.lat,p.lng]),{paddingTopLeft:[60,220],paddingBottomRight:[70,140],maxZoom:16,animate:false})};$('fit').onclick=fit;
 setInterval(()=>{if(ready&&view!=='edit'&&$('pick').hidden)draw()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&view!=='edit'&&$('pick').hidden)draw()});
 const off=t=>{if(!ready)$('msg').innerHTML='<b>Mapa indisponível agora</b>'+t};
@@ -325,6 +332,7 @@ const off=t=>{if(!ready)$('msg').innerHTML='<b>Mapa indisponível agora</b>'+t};
  const[d,u]=await Promise.all([use('db'),use('user')]);db=d;
  if(!db){clearTimeout(wait);off('Feche e abra a página de novo.');return}
  dono=(await u?.isOwner())??false;can=dono;$('login').hidden=dono;
+ D.inicia(db,dono);
  let um=true;db.doc('equipe/eu').onSnapshot(s=>{const v=s.exists?s.data():null;if(dono&&watch!==null&&me&&v&&v.at<=me.at)return;me=v&&num(v.lat)!==null&&num(v.lng)!==null?{lat:v.lat,lng:v.lng,at:num(v.at)??0}:null;
   if(!s.metadata?.fromCache&&um){um=false;if(me&&dono){quer=true;gps()}}
   if(me&&!fitted&&!pts.length&&!view&&!noGps())map.setView([me.lat,me.lng],16,{animate:false});view==='edit'||!$('pick').hidden?0:draw()},()=>{});
